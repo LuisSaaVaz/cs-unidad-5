@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Repaso: La Edad Media</title>
+  <style>
+    :root {
+        --primary: #8d6e63; 
+        --secondary: #d4a373;
+        --accent: #606c38;
+        --bg: #fefae0;
+        --text: #283618;
+        --inactive: #bc6c25;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+    }
+
+    header {
+        background: var(--primary);
+        color: white;
+        width: 100%;
+        padding: 1rem 0;
+        text-align: center;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 1.5rem;
+    }
+
+    .mode-selector {
+        margin-top: 1rem;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .btn-mode {
+        background: var(--inactive);
+        color: white;
+        border: 2px solid white;
+        font-weight: bold;
+        padding: 8px 20px;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-mode.active {
+        background: white;
+        color: var(--primary);
+        border: 2px solid white;
+    }
+
+    .game-container {
+        width: 95%;
+        max-width: 650px;
+        margin-top: 1rem;
+        perspective: 1000px;
+    }
+
+    .card {
+        background: white;
+        min-height: 400px;
+        height: auto;
+        cursor: pointer;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .card.is-flipped {
+        transform: rotateY(180deg);
+    }
+
+    .card-face {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        box-sizing: border-box;
+        border-radius: 20px;
+        text-align: center;
+        overflow-y: auto;
+    }
+
+    .card-front {
+        border: 6px solid var(--secondary);
+        background: #fff;
+        z-index: 2;
+    }
+
+    .card-back {
+        background: #fdf5e6;
+        transform: rotateY(180deg);
+        border: 6px solid var(--accent);
+    }
+
+    .question-text { 
+        font-size: 1.3rem; 
+        font-weight: bold; 
+        margin-bottom: 0.8rem; 
+        color: #5d4037; 
+    }
+
+    .answer-text { 
+        font-size: 1.15rem; 
+        color: #283618; 
+        line-height: 1.4; 
+    }
+    
+    .source-tag { 
+        margin-top: 15px; 
+        font-size: 0.8rem; 
+        background: #f1f8e9; 
+        padding: 6px 10px; 
+        border-radius: 8px;
+        color: #555;
+        border: 1px solid #c5e1a5;
+    }
+
+    .controls {
+        margin: 1.5rem 0;
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        padding-bottom: 1rem;
+    }
+
+    button {
+        padding: 10px 20px;
+        font-size: 1rem;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: 0.2s;
+        font-family: inherit;
+        box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+    }
+
+    .btn-prev { background: #efebe9; color: #5d4037; }
+    .btn-next { background: var(--accent); color: white; font-weight: bold; }
+    
+    button:hover { transform: scale(1.05); }
+    button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .progress {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #5d4037;
+        min-width: 100px;
+        text-align: center;
+    }
+
+    @media (max-height: 600px) {
+        .card { min-height: 300px; }
+        .question-text { font-size: 1.1rem; }
+        .answer-text { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+    <h1>🏰 La Edad Media: Repaso 🛡️</h1>
+    <div class="mode-selector">
+        <button id="modeTema" class="btn-mode active" onclick="setMode('tema')">FLASHCARDS</button>
+        <button id="modeResumen" class="btn-mode" onclick="setMode('resumen')">ENFOQUE INVERSO</button>
+    </div>
+</header>
+
+<div class="game-container">
+    <div class="card" id="card" onclick="this.classList.toggle('is-flipped')">
+        <div class="card-face card-front">
+            <div class="question-text" id="question">Cargando...</div>
+            <p style="color: #888;">Toca para girar 🔄</p>
+        </div>
+        <div class="card-face card-back">
+            <div class="answer-text" id="answer">...</div>
+            <div class="source-tag" id="source"></div>
+        </div>
+    </div>
+</div>
+
+<div class="controls">
+    <button class="btn-prev" id="prevBtn" onclick="prevQuestion()">⬅️ Anterior</button>
+    <div class="progress" id="progress">1 / 55</div>
+    <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Siguiente ➡️</button>
+</div>
+
+<script>
+    const questionsTema = [
+      { q: "¿En qué año se produjo la caída del Imperio Romano y el inicio de la Edad Media?", a: "En el año 476 d. C.", s: "Página 1, Apartado: LA EDAD MEDIA" },
+      { q: "¿Con qué gran acontecimiento histórico termina la Edad Media en el año 1492 d.C.?", a: "Con el descubrimiento de América.", s: "Página 1, Apartado: LA EDAD MEDIA" },
+      { q: "¿Qué nombre recibieron los nuevos pueblos que entraron en tierras romanas cuando el Imperio empezó a decaer?", a: "Pueblos bárbaros.", s: "Página 1, Apartado: LA EDAD MEDIA" },
+      { q: "¿Qué pueblo germánico se quedó con el control de España tras la caída de Roma?", a: "Los visigodos.", s: "Página 1, Apartado: LA EDAD MEDIA" },
+      { q: "¿En qué año llegaron los musulmanes a la Península Ibérica?", a: "En el año 711 d. C.", s: "Página 1, Apartado: LA EDAD MEDIA" },
+      { q: "¿Cómo se llamó la batalla en la que los musulmanes derrotaron al rey Rodrigo?", a: "La batalla de Guadalete.", s: "Página 1, Apartado: LA EDAD MEDIA" },
+      { q: "¿Qué nombre dieron los musulmanes al territorio que ocuparon en la Península?", a: "Al-Ándalus.", s: "Página 1, Apartado: LA EDAD MEDIA" },
+      { q: "¿Hacia qué zona de la Península se retiraron los cristianos tras la conquista musulmana?", a: "Hacia el norte.", s: "Página 1, Apartado: LA EDAD MEDIA" },
+      { q: "¿Cómo se conoce al proceso de los cristianos para recuperar los territorios quitados por los musulmanes?", a: "La Reconquista.", s: "Página 1, Apartado: LA EDAD MEDIA" },
+      { q: "¿Qué porcentaje aproximado de la población formaba el pueblo llano en la Edad Media?", a: "Más del 90%.", s: "Página 2, Apartado: LAS CLASES SOCIALES EN LA EDAD MEDIA" },
+      { q: "¿Cuál era la función principal del pueblo llano (los no privilegiados)?", a: "Trabajar para mantener a los estamentos superiores.", s: "Página 2, Apartado: LAS CLASES SOCIALES EN LA EDAD MEDIA" },
+      { q: "Menciona los grupos que formaban parte de los no privilegiados en las ciudades.", a: "Campesinos, artesanos, comerciantes y burgueses.", s: "Página 2, Apartado: LAS CLASES SOCIALES EN LA EDAD MEDIA" },
+      { q: "¿Qué miembros de la Iglesia formaban parte del estamento del Clero?", a: "Obispos, abades y monjes.", s: "Página 2, Apartado: LAS CLASES SOCIALES EN LA EDAD MEDIA" },
+      { q: "Menciona tres títulos de grandes señores feudales que pertenecían a la Nobleza.", a: "Duques, condes y marqueses.", s: "Página 2, Apartado: LAS CLASES SOCIALES EN LA EDAD MEDIA" },
+      { q: "¿Qué dos funciones principales tenía la Nobleza medieval?", a: "La defensa militar y la administración de tierras.", s: "Página 2, Apartado: LAS CLASES SOCIALES EN LA EDAD MEDIA" },
+      { q: "¿Quién ocupaba la cima de la pirámide social y era considerado gobernante por derecho divino?", a: "El Rey.", s: "Página 2, Apartado: LAS CLASES SOCIALES EN LA EDAD MEDIA" },
+      { q: "¿En qué etapa de la Edad Media surgió el grupo de los burgueses?", a: "Hacia la Baja Edad Media.", s: "Página 2, Apartado: LAS CLASES SOCIALES EN LA EDAD MEDIA" },
+      { q: "¿Cuál era el lugar que servía como centro de la ciudad medieval?", a: "La Plaza Mayor.", s: "Página 3, Apartado: LAS CIUDADES" },
+      { q: "¿Qué dos edificios principales se situaban en la Plaza Mayor?", a: "El Ayuntamiento y la Catedral.", s: "Página 3, Apartado: LAS CIUDADES" },
+      { q: "Menciona tres actividades que se celebraban en la Plaza Mayor de las ciudades.", a: "Fiestas, torneos, actos religiosos... y el mercado semanal.", s: "Página 3, Apartado: LAS CIUDADES" },
+      { q: "¿Qué edificio servía de residencia para los señores feudales en la ciudad?", a: "El Castillo.", s: "Página 3, Apartado: LAS CIUDADES" },
+      { q: "¿Cómo se organizaban los artesanos que vivían en la misma calle según su oficio?", a: "En gremios.", s: "Página 3, Apartado: LAS CIUDADES" },
+      { q: "¿Cómo se llamaba el barrio situado fuera de las murallas donde vivían los campesinos?", a: "El Arrabal.", s: "Página 3, Apartado: LAS CIUDADES" },
+      { q: "¿Qué tipo de alimentos cultivaban principalmente las familias en las aldeas?", a: "Trigo, verduras y frutas.", s: "Página 2, Apartado: LA VIDA EN LAS ALDEAS" },
+      { q: "¿Qué artesanos se encargaban de fabricar las herramientas de hierro en las aldeas?", a: "Los herreros.", s: "Página 2, Apartado: LA VIDA EN LAS ALDEAS" },
+      { q: "Menciona tres elementos defensivos comunes en los castillos medievales.", a: "Grandes murallas, torres y fosos.", s: "Página 2, Apartado: LA VIDA EN LOS CASTILLOS" },
+      { q: "¿Para qué servían los pasadizos ocultos que tenían muchos castillos?", a: "Para escapar o abastecerse durante un asedio.", s: "Página 2, Apartado: LA VIDA EN LOS CASTILLOS" },
+      { q: "¿Cuántas personas solían vivir habitualmente dentro de un castillo?", a: "Entre 30 y 150 personas.", s: "Página 2, Apartado: LA VIDA EN LOS CASTILLOS" },
+      { q: "Menciona dos habitantes del castillo encargados del entretenimiento y los impuestos.", a: "Bufones y funcionarios.", s: "Página 3, Apartado: LA VIDA EN LOS CASTILLOS" },
+      { q: "¿Cuál era la principal función militar del Rey en la Edad Media?", a: "Liderar el ejército en la guerra.", s: "Página 3, Apartado: EL REY" },
+      { q: "¿Qué entregaba el Rey a los nobles a cambio de fidelidad y apoyo militar?", a: "Tierras.", s: "Página 3, Apartado: EL REY" },
+      { q: "¿Qué requisitos eran necesarios para que una persona pudiera ser caballero?", a: "Nacer en familia aristocrática, tener formación desde la infancia y tener dinero para armas y caballos.", s: "Página 3, Apartado: CABALLEROS" },
+      { q: "¿Cómo practicaban sus habilidades de jinete los caballeros cuando no había guerra?", a: "Participando en torneos.", s: "Página 3, Apartado: CABALLEROS" },
+      { q: "¿A qué edad y con qué cargo empezaba la formación de un futuro caballero?", a: "Entre los 7 y 10 años como pajes.", s: "Página 3, Apartado: CABALLEROS" },
+      { q: "¿En qué consistía la etapa de escudero a partir de los 14 años?", a: "En aprender a usar armas reales y recibir educación.", s: "Página 3, Apartado: CABALLEROS" },
+      { q: "¿A qué edad mínima podía un joven ser investido formalmente como caballero?", a: "A los 18 años.", s: "Página 3, Apartado: CABALLEROS" },
+      { q: "Menciona tres ceremonias religiosas que oficiaba el clero medieval.", a: "Bautismo, matrimonio y comunión.", s: "Página 3, Apartado: EL CLERO" },
+      { q: "A parte de oficiar ceremonias religiosas ¿De qué que mas se encargaba el clero?", a: "De la enseñanza y de cuidar a pobres y enfermos.", s: "Página 3, Apartado: EL CLERO" },
+      { q: "¿Cómo se llamaban los talleres donde los artesanos creaban objetos a mano?", a: "Gremios.", s: "Página 6, Apartado: LOS ARTESANOS" },
+      { q: "¿Cuáles son los niveles de aprendizaje en un oficio artesanal?", a: "Desde aprendiz hasta maestro.", s: "Página 6, Apartado: LOS ARTESANOS" },
+      { q: "¿Por qué hoy en día existen calles llamadas 'Calle de la Platería' o 'Calle de Curtidores'?", a: "Porque los artesanos del mismo gremio vivían y trabajaban en la misma calle.", s: "Página 6, Apartado: LOS ARTESANOS" },
+      { q: "¿En qué lugar vivían los campesinos libres y los siervos?", a: "En pequeñas aldeas dentro del territorio de un señor feudal.", s: "Página 6, Apartado: LOS CAMPESINOS" },
+      { q: "¿Cuál era la principal diferencia de libertad entre un siervo y un campesino libre?", a: "El siervo no podía irse ni casarse sin permiso del señor.", s: "Página 6, Apartado: LOS CAMPESINOS" },
+      { q: "¿Cómo se llamaban las tierras que trabajaban los campesinos libres?", a: "Mansos.", s: "Página 6, Apartado: LOS CAMPESINOS" },
+      { q: "¿En qué consistía el 'diezmo' que los campesinos pagaban a la Iglesia?", a: "En entregar la décima parte de la cosecha.", s: "Página 6, Apartado: LOS CAMPESINOS" },
+      { q: "¿De qué materiales estaban hechas las humildes chozas de los campesinos?", a: "De madera, barro y paja.", s: "Página 6, Apartado: LOS CAMPESINOS" },
+      { q: "¿De qué palabra proviene el nombre de los 'Burgueses'?", a: "Proviene de 'burgo'.", s: "Página 4, Apartado: LA BURGUESÍA" },
+      { q: "Menciona tres profesiones típicas de la burguesía medieval.", a: "Comerciantes, banqueros y médicos.", s: "Página 4, Apartado: LA BURGUESÍA" },
+      { q: "¿Cómo se llamaban las leyes propias que los reyes daban a los burgueses para gobernar sus ciudades?", a: "Fueros.", s: "Página 4, Apartado: LA BURGUESÍA" },
+      { q: "Menciona tres tareas agrícolas que realizaban las mujeres campesinas.", a: "Segar, sembrar y cuidar el ganado.", s: "Página 4, Apartado: LAS MUJERES EN LA EDAD MEDIA" },
+      { q: "¿Cuál era la principal función social de las reinas y nobles en esta época?", a: "Casarse y tener hijos para asegurar la herencia.", s: "Página 4, Apartado: LAS MUJERES EN LA EDAD MEDIA" },
+      { q: "¿Por qué el convento era considerado un lugar de libertad para algunas mujeres?", a: "Porque allí podían estudiar, leer y escribir.", s: "Página 4, Apartado: LAS MUJERES EN LA EDAD MEDIA" },
+      { q: "Menciona tres profesiones en las que destacaron las monjas medievales.", a: "Científicas, músicas y escritoras.", s: "Página 4, Apartado: LAS MUJERES EN LA EDAD MEDIA" },
+      { q: "¿En qué sector de la producción trabajaban especialmente las mujeres de la ciudad?", a: "En el sector textil como hilanderas y modistas.", s: "Página 4, Apartado: LAS MUJERES EN LA EDAD MEDIA" },
+      { q: "¿Qué podía hacer una mujer burguesa si se quedaba viuda?", a: "Podía heredar el taller de su marido.", s: "Página 4, Apartado: LAS MUJERES EN LA EDAD MEDIA" }
+    ];
+
+    const questionsResumen = [
+      { q: "¿Qué sucedió en el año 476 d. C.?", a: "Se produjo la caída del Imperio Romano y el comienzo de la Edad Media.", s: "Página 1, LA EDAD MEDIA" },
+      { q: "¿Qué acontecimientos ocurrieron en el año 1492 d. C.?", a: "El fin de la Edad Media y el descubrimiento de América.", s: "Página 1, LA EDAD MEDIA" },
+      { q: "¿A quiénes llamaban los romanos \"pueblos bárbaros\"?", a: "A los nuevos pueblos que entraron en las tierras romanas cuando el Imperio empezó a perder su poder.", s: "Página 1, LA EDAD MEDIA" },
+      { q: "¿Quienes eran los visigodos?", a: "Eran los pueblos que ocuparon la Península Ibérica después de la caída del Imperio Romano.", s: "Página 1, LA EDAD MEDIA" },
+      { q: "¿Qué ocurrió en la Península Ibérica en el año 711 d. C.?", a: "Los musulmanes llegaron a la Península, entrando por el sur.", s: "Página 1, LA EDAD MEDIA" },
+      { q: "¿Qué consecuencia tuvo la batalla de Guadalete?", a: "El rey Rodrigo fue derrotado por los musulmanes, permitiendo la conquista del reino visigodo.", s: "Página 1, LA EDAD MEDIA" },
+      { q: "¿A qué territorio llamaron los musulmanes Al-Ándalus?", a: "Al territorio de la Península que ocuparon tras derrotar a los visigodos.", s: "Página 1, LA EDAD MEDIA" },
+      { q: "¿Quien quedó recluido en el norte de la Península?", a: "Los cristianos.", s: "Página 1, LA EDAD MEDIA" },
+      { q: "¿Qué es la Reconquista?", a: "El proceso de unión de los cristianos para conquistar de nuevo los territorios que les quitaron los musulmanes.", s: "Página 1, LA EDAD MEDIA" },
+      { q: "¿A qué estamento social pertenecía más del 90% de la población medieval?", a: "Al pueblo llano o los no privilegiados.", s: "Página 2, CLASES SOCIALES" },
+      { q: "¿Quiénes tenían la función de trabajar para mantener a los estamentos superiores y carecían de privilegios?", a: "El pueblo llano.", s: "Página 2, CLASES SOCIALES" },
+      { q: "¿Que estamento conforman los campesinos, artesanos, comerciantes y burgueses?", a: "El pueblo llano.", s: "Página 2, CLASES SOCIALES" },
+      { q: "¿Qué estamento estaba compuesto por obispos, abades y monjes?", a: "El Clero.", s: "Página 2, CLASES SOCIALES" },
+      { q: "¿Qué estamento social incluía a los grandes señores feudales y caballeros?", a: "La Nobleza.", s: "Página 2, CLASES SOCIALES" },
+      { q: "¿Como era visto el rey?", a: "Como máxima autoridad terrenal, gobernante por derecho divino y dueño de todas las tierras del reino.", s: "Página 2, CLASES SOCIALES" },
+      { q: "¿Qué nueva clase social surgió en las ciudades hacia la Baja Edad Media?", a: "La burguesía.", s: "Página 2, CLASES SOCIALES" },
+      { q: "¿Qué funciones cumplía la Plaza Mayor en la ciudad medieval?", a: "Era el centro de la ciudad donde se ubicaban edificios principales y se celebraban fiestas, torneos y mercados.", s: "Página 3, LAS CIUDADES" },
+      { q: "¿Dónde se celebraban fiestas, torneos, actos religiosos... y mercados semanales?", a: "En la Plaza Mayor.", s: "Página 3, LAS CIUDADES" },
+      { q: "¿Quién residía en el Castillo?", a: "Los señoresfeudales.", s: "Página 3, LAS CIUDADES" },
+      { q: "¿Existian los Barrios?¿Que encontrabamos en ellos?", a: "Si, había agrupaciones de artesanos de un mismo oficio que solian vivir en la misma calle.", s: "Página 3, LAS CIUDADES" },
+      { q: "¿Para que se amurallaba la ciudad?", a: "Para su protección.", s: "Página 3, LAS CIUDADES" },
+      { q: "¿Dónde estaba el Arrabal?", a: "Fuera de las murallas.", s: "Página 3, LAS CIUDADES" },
+      { q: "¿Quiénes vivían en el Arrabal?", a: "Los campesinos, para estar más cerca de sus tierras.", s: "Página 3, LAS CIUDADES" },
+      { q: "¿Que mas se podia encontrar fuera de las murallas en algunas ciudades?", a: "El Monasterio.", s: "Página 3, LAS CIUDADES" },
+      { q: "¿Quien residía en el Monasterio?", a: "Los clérigos.", s: "Página 3, LAS CIUDADES" },
+      { q: "¿A qué se dedicaban principalmente las familias que vivían en las aldeas?", a: "A cuidar los campos (trigo, verduras, frutas) y a criar animales.", s: "Página 3, LAS ALDEAS" },
+      { q: "¿Qué función tenían los campesinos, los herreros y panaderos en la aldea?", a: "Cultivar, fabricar herramientas de hierro y hornear pan.", s: "Página 3, LAS ALDEAS" },
+      { q: "¿Como se divertian?", a: "organizando festivales y fiestas donde cantaban, bailaban y contaban historias.", s: "Página 3, LAS ALDEAS" },
+      { q: "¿Dónde se situaban los castillos medievales?", a: "En lugares altos.", s: "Página 4, CASTILLOS" },
+      { q: "¿Para que servian las Grandes murallas, Torres y Fosos?", a: "Para defenderse.", s: "Página 4, CASTILLOS" },
+      { q: "¿Que pasaba con los campesinos en caso de guerra?", a: "Se les daba refugio en el castillo.", s: "Página 4, CASTILLOS" },
+      { q: "¿Por dónde se escapaban o se abastecian durante un asedio?", a: "Por los pasadizos ocultos.", s: "Página 4, CASTILLOS" },
+      { q: "¿Quiénes formaban parte de las 30 a 150 personas de un castillo?", a: "Realeza, Nobleza, Caballeros, Soldados, Clero, Sirvientes, Personal Domestico, bufones, trovadores y a veces funcionarios.", s: "Página 4, CASTILLOS" },
+      { q: "¿Qué responsabilidades tenía el Rey como líder máximo?", a: "Líder militar(representante de Dios en la tierra), máximo juez (mantener el orden y liderar el ejercito) y conceder tierras a nobles.", s: "Página 5, EL REY" },
+      { q: "Si naciste en familia aristocrática, tuviste formación infantil y dispones de dinero para armas/caballos, ¿Que podias llegar a ser?", a: "Caballero.", s: "Página 5, CABALLEROS" },
+      { q: "¿Cuando se podian permitir los caballeros practicar en torneos?", a: "Cuando no estaba en guerra.", s: "Página 5, CABALLEROS" },
+      { q: "Durante el proceso de convertirse en caballero, entre los 7 hasta los 10 años, ¿Que cargo tenia y que hacia?", a: "Pajes, aprendian a manejar caballos, cazar y usar armas de juguete mientras serviana un caballero.", s: "Página 5, CABALLEROS" },
+      { q: "¿Y a partir de los 14?", a: "Escuderos, aprendian a usar armas reales y recibian educación.", s: "Página 5, CABALLEROS" },
+      { q: "A los 18 ya podia ser nombrado _________", a: "Caballero.", s: "Página 5, CABALLEROS" },
+      { q: "¿Quien se encargaba de ceremonias religiosas(bautismos, bodas, comuniones), enseñanza y cuidado de pobres/enfermos?", a: "El Clero.", s: "Página 5, EL CLERO" },
+      { q: "¿Por qué se decía que los obispos eran como nobles?", a: "Porque eran dueños de terrenos cuidados por campesinos a cambio de impuestos.", s: "Página 5, EL CLERO" },
+      { q: "¿Cómo se llamaban los trabajadores especializados que creaban objetos a mano?", a: "Artesanos.", s: "Página 6, ARTESANOS" },
+      { q: "¿Qué es un gremio?", a: "Un taller donde los artesanos creaban objetos a mano.", s: "Página 6, ARTESANOS" },
+      { q: "¿Cómo evolucionaba la carrera de un artesano dentro de un gremio?", a: "Comenzaban como aprendices desde niños hasta llegar a maestros.", s: "Página 6, ARTESANOS" },
+      { q: "¿Como se le facilitaba la busqueda de productos a la gente?", a: "Asignandole a cada gremimo una zona del mercado.", s: "Página 6, Apartado: LOS ARTESANOS" },
+      { q: "¿Qué tipos de campesinos había?", a: "Siervos y campesinos libres.", s: "Página 6, CAMPESINOS" },
+      { q: "¿Qué diferencia fundamental de libertad existía entre siervos y campesinos libres?", a: "Los siervos dependían del permiso del señor para todo; los libres tenían tierras propias (mansos).", s: "Página 6, CAMPESINOS" },
+      { q: "¿Qué pagos debían realizar los campesinos libres a sus superiores?", a: "Renta al señor feudal y el diezmo (décima parte de cosecha) a la Iglesia.", s: "Página 6, CAMPESINOS" },
+      { q: "¿Cómo era la vivienda típica de los campesinos?", a: "Chozas de madera, barro y paja con una sola habitación compartida con animales en invierno para aprovechar el calor.", s: "Página 6, CAMPESINOS" },
+      { q: "¿De qué palabra proviene el nombre de los 'burgueses'?", a: "Proviene de la palabra 'burgo'.", s: "Página 7, LA BURGUESÍA" },
+      { q: "¿Quiénes formaban parte de la burguesía además de artesanos y mercaderes?", a: "Banqueros y profesionales como médicos o abogados.", s: "Página 7, LA BURGUESÍA" },
+      { q: "¿Gracias a qué factores creció el poder de la burguesía?", a: "Al intercambio de productos y al préstamo de dinero.", s: "Página 7, LA BURGUESÍA" },
+      { q: "¿Qué diferencia económica y social tenían algunos burgueses con los nobles?", a: "Podían tener más dinero que los nobles, pero carecían de sus títulos y privilegios.", s: "Página 7, LA BURGUESÍA" },
+      { q: "¿Cómo consiguieron los burgueses el poder para gobernar sus ciudades?", a: "A través de los 'fueros' (leyes propias) concedidos por los reyes para gobernar mediante ayuntamientos.", s: "Página 7, LA BURGUESÍA" },
+      { q: "¿De qué dependía principalmente la vida de una mujer en la Edad Media?", a: "Del grupo social al que perteneciera.", s: "Página 7, LAS MUJERES EN LA EDAD MEDIA" },
+      { q: "¿Qué labores realizaban las mujeres campesinas en el campo y el hogar?", a: "Cuidaban hijos, cocinaban, tejían, segaban, sembraban y cuidaban el ganado.", s: "Página 7, LAS MUJERES EN LA EDAD MEDIA" },
+      { q: "¿Cómo se describe la calidad y duración de vida de las campesinas?", a: "Su vida era dura y morían jóvenes.", s: "Página 7, LAS MUJERES EN LA EDAD MEDIA" }, 
+      { q: "¿Cuál era la función principal de las nobles y reinas a pesar de sus comodidades?", a: "Casarse (por acuerdos políticos) y tener hijos para asegurar la herencia.", s: "Página 7, LAS MUJERES EN LA EDAD MEDIA" }, 
+      { q: "¿Por qué el convento representaba 'libertad' para las monjas?", a: "Porque allí podían estudiar, leer y escribir, llegando a ser científicas, músicas o escritoras respetadas.", s: "Página 7, LAS MUJERES EN LA EDAD MEDIA" }, 
+      { q: "¿En qué lugares solían trabajar las mujeres burguesas y artesanas de la ciudad?", a: "En los talleres familiares.", s: "Página 7, LAS MUJERES EN LA EDAD MEDIA" },
+      { q: "¿Qué oficios específicos desempeñaban las mujeres en la ciudad?", a: "Cerveceras, panaderas y sectores textiles (hilanderas y modistas).", s: "Página 7, LAS MUJERES EN LA EDAD MEDIA" },
+      { q: "¿Qué posibilidad laboral tenían las mujeres burguesas al enviudar?", a: "Podían heredar el taller de su marido y dirigir el negocio como 'maestras' del gremio.", s: "Página 7, LAS MUJERES EN LA EDAD MEDIA" }
+    ];
+
+    let currentQuestions = questionsTema;
+    let currentIdx = 0;
+
+    const qElem = document.getElementById('question');
+    const aElem = document.getElementById('answer');
+    const sElem = document.getElementById('source');
+    const pElem = document.getElementById('progress');
+    const card = document.getElementById('card');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const btnTema = document.getElementById('modeTema');
+    const btnResumen = document.getElementById('modeResumen');
+
+    function setMode(mode) {
+        if (mode === 'tema') {
+            currentQuestions = questionsTema;
+            btnTema.classList.add('active');
+            btnResumen.classList.remove('active');
+        } else {
+            currentQuestions = questionsResumen;
+            btnResumen.classList.add('active');
+            btnTema.classList.remove('active');
+        }
+        currentIdx = 0;
+        updateCard();
+    }
+
+    function updateCard() {
+        card.classList.remove('is-flipped');
+        prevBtn.disabled = (currentIdx === 0);
+        nextBtn.disabled = (currentIdx === currentQuestions.length - 1);
+
+        setTimeout(() => {
+            qElem.innerText = currentQuestions[currentIdx].q;
+            aElem.innerText = currentQuestions[currentIdx].a;
+            sElem.innerText = currentQuestions[currentIdx].s ? "📍 Referencia: " + currentQuestions[currentIdx].s : "";
+            pElem.innerText = `${currentIdx + 1} / ${currentQuestions.length}`;
+        }, 150);
+    }
+
+    function nextQuestion() {
+        if (currentIdx < currentQuestions.length - 1) {
+            currentIdx++;
+            updateCard();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) {
+            currentIdx--;
+            updateCard();
+        }
+    }
+
+    updateCard();
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === "ArrowRight") nextQuestion();
+        if (e.key === "ArrowLeft") prevQuestion();
+        if (e.key === " " || e.key === "Enter") card.classList.toggle('is-flipped');
+    });
+</script>
+
+</body>
+</html>
